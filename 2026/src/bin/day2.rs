@@ -33,12 +33,17 @@ fn run(data: &str) {
 
     println!("Part 2: {}", p2);
 
+    // skip the sorting: if sorted for max distance, we will do n-1 loops; then just have to find
+    // how many steps past `r` we will finish
+    let p2v2 = (data.len() as i32 -1) * 6 + (data.chars().map(|c| i(&c)).min().unwrap());
+    println!("Part 2 v2: {}", p2v2);
+
     let end = Instant::now();
     println!("in {}μs", (end - start).as_micros());
 }
 
 fn main() {
-    let example = "roygbvroygbvroygbv";
+    let example = "rvy";
 
     let real = include_str!("../../in/2.txt").trim();
 
