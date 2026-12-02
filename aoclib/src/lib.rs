@@ -1,6 +1,9 @@
 use std::any::type_name;
 use std::fmt::Debug;
+use std::hash::Hash;
 use std::str::FromStr;
+
+use rustc_hash::FxHashMap;
 
 #[derive(Debug, PartialEq, Eq, Hash, Clone, Copy)]
 pub enum Direction {
@@ -154,6 +157,7 @@ impl Point3 {
     }
 }
 
+/// Parse string to type F, panic if unable
 pub trait MustParse {
     fn must_parse<F>(&self) -> F
     where
@@ -187,6 +191,37 @@ impl MustParse for &str {
             type_name::<F>()
         ))
     }
+}
+
+/// Count the occurrences of each distinct item of an iterator
+pub trait Tally: Iterator {
+    fn tally(self) -> FxHashMap<Self::Item, u64>
+    where
+        Self: Sized,
+        Self::Item: Eq + Hash,
+    {
+        let mut totals: FxHashMap<Self::Item, u64> = hmap![];
+
+        for i in self {
+            *totals.entry(i).or_insert(0) += 1;
+        }
+
+        totals
+    }
+}
+
+impl<I: Iterator> Tally for I {}
+
+#[test]
+fn test_tally() {
+    let ns = vec![4, 4, 4, 1, 3, 2, 4, 3, 3, 2];
+
+    let tally = ns.iter().tally();
+
+    assert_eq!(*tally.get(&1).unwrap(), 1);
+    assert_eq!(*tally.get(&2).unwrap(), 2);
+    assert_eq!(*tally.get(&3).unwrap(), 3);
+    assert_eq!(*tally.get(&4).unwrap(), 4);
 }
 
 #[test]

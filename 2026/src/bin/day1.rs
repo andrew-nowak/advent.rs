@@ -1,20 +1,12 @@
 use std::time::Instant;
 
-use aoclib::{hmap, MustParse};
+use aoclib::{MustParse, Tally};
 use itertools::Itertools;
-use rustc_hash::FxHashMap;
 
 fn run(data: &str) {
     let start = Instant::now();
 
-    let mut inventory: FxHashMap<i32, u32> = hmap!();
-
-    for l in data.lines() {
-        inventory
-            .entry(l.must_parse())
-            .and_modify(|count| *count += 1)
-            .or_insert(1);
-    }
+    let inventory = data.lines().map(|l| l.must_parse::<i32>()).tally();
 
     let inventory_ord = inventory.iter().sorted_by_key(|i| i.1);
 
